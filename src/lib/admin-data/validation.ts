@@ -209,6 +209,16 @@ export function parseFormValues(
     case "package_service_entitlements": {
       const values: Record<string, AdminRowValue> = {};
 
+      if (mode === "create") {
+        const packageName = readRequiredText(
+          formData,
+          "package_name",
+          "Package name",
+        );
+        if (!packageName.ok) return packageName;
+        values.package_name = packageName.value.toUpperCase();
+      }
+
       for (const column of PACKAGE_SERVICE_COLUMNS) {
         const quantity = readPackageQuantity(formData, column.name, column.label);
         if (!quantity.ok) return quantity;

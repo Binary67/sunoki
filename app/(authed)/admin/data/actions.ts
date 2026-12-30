@@ -40,7 +40,10 @@ export async function createAdminRowAction(formData: FormData): Promise<void> {
     revalidateRelatedPaths(tableName);
   }
   const showCreate =
-    !result.ok && (tableName === "facilities" || isBookingTable(tableName));
+    !result.ok &&
+    (tableName === "facilities" ||
+      tableName === "package_service_entitlements" ||
+      isBookingTable(tableName));
   redirectWithMessage(
     tableName,
     result.ok ? "success" : "error",

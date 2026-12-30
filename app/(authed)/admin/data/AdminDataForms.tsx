@@ -64,6 +64,8 @@ export function CreateFormSection({
               ? "Package service availability and guest booking rules still apply."
               : tableName === "facilities"
                 ? "This name is shown in booking and reporting views."
+              : tableName === "package_service_entitlements"
+                ? "The package name cannot be changed after creation."
               : "IDs and timestamp defaults are assigned by SQLite."}
           </p>
         </div>
@@ -97,7 +99,11 @@ export function CreateFormSection({
             type="submit"
             className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand/90"
           >
-            {tableName === "facilities" ? "Create Facility" : "Create Row"}
+            {tableName === "facilities"
+              ? "Create Facility"
+              : tableName === "package_service_entitlements"
+                ? "Create Package"
+                : "Create Row"}
           </button>
         </div>
       </form>
@@ -125,7 +131,9 @@ export function EditFormSection({
   if (!editId) return null;
 
   const options = formSelectOptions ?? view.selectOptions;
-  const editableColumns = getEditableColumns(view);
+  const editableColumns = getEditableColumns(view).filter(
+    (column) => !column.createOnly,
+  );
   const editColumns =
     tableName === "users"
       ? editableColumns.filter(

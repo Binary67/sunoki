@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getActiveLoginLock } from "@/src/lib/login-attempts";
 import {
-  isUpdateOnlyAdminTable,
+  isDeletableAdminTable,
   type AdminColumnDefinition,
   type AdminRow,
   type AdminSelectOptions,
@@ -44,7 +44,7 @@ export function AdminTableSection({
   toolbar?: ReactNode;
   view: AdminTableView;
 }) {
-  const updateOnly = isUpdateOnlyAdminTable(tableName);
+  const deletable = isDeletableAdminTable(tableName);
   const isPackageTable = tableName === "package_service_entitlements";
   const columns =
     actionMode === "user-access"
@@ -186,7 +186,7 @@ export function AdminTableSection({
                                   Edit
                                 </Link>
                               )}
-                            {canManageRecord && !updateOnly && (
+                            {canManageRecord && deletable && (
                               deleteHref ? (
                                 <Link
                                   href={deleteHref(rowId)}

@@ -46,6 +46,7 @@ export type AdminColumnDefinition = {
     | "roles"
     | "users";
   readOnly?: boolean;
+  createOnly?: boolean;
   required?: boolean;
   min?: number;
   maxLength?: number;
@@ -56,7 +57,7 @@ export type AdminTableDefinition = {
   name: EditableTableName;
   label: string;
   columns: AdminColumnDefinition[];
-  mutationMode?: "update-only";
+  mutationMode?: "update-only" | "no-delete";
 };
 
 export type AdminSelectOption = {
@@ -241,10 +242,16 @@ const ADMIN_TABLES: Record<EditableTableName, AdminTableDefinition> = {
   package_service_entitlements: {
     name: "package_service_entitlements",
     label: TABLE_LABELS.package_service_entitlements,
-    mutationMode: "update-only",
+    mutationMode: "no-delete",
     columns: [
       { name: "id", label: "ID", readOnly: true },
-      { name: "package_name", label: "Package", readOnly: true },
+      {
+        name: "package_name",
+        label: "Package",
+        input: "text",
+        createOnly: true,
+        required: true,
+      },
       ...PACKAGE_SERVICE_COLUMNS.map((column) => ({
         name: column.name,
         label: column.label,
@@ -258,6 +265,7 @@ const ADMIN_TABLES: Record<EditableTableName, AdminTableDefinition> = {
         input: "select",
         optionsKey: "celebrationChoiceRules",
         required: true,
+        defaultValue: "none",
       },
     ],
   },
@@ -285,6 +293,10 @@ export function getAdminTableDefinition(
 
 export function isUpdateOnlyAdminTable(tableName: EditableTableName): boolean {
   return ADMIN_TABLES[tableName].mutationMode === "update-only";
+}
+
+export function isDeletableAdminTable(tableName: EditableTableName): boolean {
+  return ADMIN_TABLES[tableName].mutationMode === undefined;
 }
 
 export function getAdminTableLabel(tableName: AuditTableName): string {

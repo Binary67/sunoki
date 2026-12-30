@@ -2,6 +2,7 @@ import { db, type User } from "../db";
 import { insertAuditLog } from "./audit";
 import {
   getAdminTableDefinition,
+  isDeletableAdminTable,
   isUpdateOnlyAdminTable,
   type AdminRow,
   type AdminRowValue,
@@ -44,7 +45,9 @@ export function createAdminRow(
 
   const parsed = parseFormValues(tableName, formData, "create");
   if (!parsed.ok) return { ok: false, message: parsed.message };
-  const createError = validateUserCreate(actor, tableName, parsed.values);
+  const createError =
+    validateUserCreate(actor, tableName, parsed.values) ??
+    validatePackageCreate(tableName, parsed.values);
   if (createError) return createError;
 
   try {
@@ -154,7 +157,7 @@ export function deleteAdminRow(
       message: "Facility deletion requires confirmation.",
     };
   }
-  if (isUpdateOnlyAdminTable(tableName)) {
+  if (!isDeletableAdminTable(tableName)) {
     return { ok: false, message: `${table.label} cannot be deleted.` };
   }
   const tablePermissionError = validateTableMutation(actor, tableName);
@@ -467,6 +470,19 @@ function validateUserCreate(
     return { ok: false, message: "Only super admins can manage admin users." };
   }
   return null;
+}
+
+function validatePackageCreate(
+  tableName: EditableTableName,
+  values: Record<string, AdminRowValue>,
+): AdminMutationResult | null {
+  if (tableName !== "package_service_entitlements") return null;
+  const existing = db
+    .prepare("SELECT id FROM package_service_entitlements WHERE package_name = ?")
+    .get(values.package_name);
+  return existing
+    ? { ok: false, message: "A package with this name already exists." }
+    : null;
 }
 
 function validateTableMutation(

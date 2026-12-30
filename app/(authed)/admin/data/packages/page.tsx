@@ -74,8 +74,8 @@ export default async function AdminPackagesPage({ searchParams }: PageProps) {
     activeTab === "service-bookings"
       ? getSearchQuery(getSingleValue(query.q))
       : "";
-  const showCreate =
-    activeTab === "service-bookings" && getSingleValue(query.new) === "1";
+  const canCreate = activeTab !== "booking-limits";
+  const showCreate = canCreate && getSingleValue(query.new) === "1";
   const view = getAdminTableView(
     tableName,
     actor,
@@ -93,7 +93,7 @@ export default async function AdminPackagesPage({ searchParams }: PageProps) {
         title="Services"
         description={
           canManagePackages
-            ? "Manage package service quantities, booking limits, the Deluxe Care celebration choice rule, and guest service bookings."
+            ? "Manage packages, service quantities, celebration choice rules, booking limits, and guest service bookings."
             : "Create and manage guest service bookings for package services."
         }
       />
@@ -114,7 +114,7 @@ export default async function AdminPackagesPage({ searchParams }: PageProps) {
           view={view}
         />
       ) : (
-        activeTab === "service-bookings" && (
+        canCreate && (
           <div className="mb-7 flex justify-end">
             <Link
               href={getPackagesHref({
@@ -125,7 +125,7 @@ export default async function AdminPackagesPage({ searchParams }: PageProps) {
               })}
               className="inline-flex h-9 items-center justify-center rounded-md bg-brand px-3 text-sm font-medium text-white hover:bg-brand/90"
             >
-              New Booking
+              {activeTab === "service-bookings" ? "New Booking" : "New Package"}
             </Link>
           </div>
         )
